@@ -1,0 +1,711 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Milk Delivery</title>
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(180deg, #eef4ff 0%, var(--bg) 100%);
+      color: var(--text);
+      padding: 14px;
+    }
+
+    .app {
+      max-width: 950px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      color: white;
+      padding: 18px;
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .topbar h2 { margin: 0; font-size: 24px; }
+    .topbar p { margin: 6px 0 0; font-size: 14px; opacity: 0.95; }
+
+    .box {
+      background: var(--card);
+      padding: 16px;
+      border-radius: var(--radius);
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255,255,255,0.8);
+    }
+
+    .box h3 { margin: 0 0 14px; font-size: 18px; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+    }
+
+    label {
+      font-size: 13px;
+      margin-bottom: 6px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    input, select {
+      padding: 12px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      width: 100%;
+      outline: none;
+      background: #fff;
+      transition: 0.2s ease;
+    }
+
+    input:focus, select:focus {
+      border-color: #93c5fd;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.08);
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 14px;
+      padding: 11px 15px;
+      transition: 0.2s ease;
+      font-weight: 600;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-light { background: #eef2ff; color: #1e3a8a; }
+    .btn-light:hover { background: #dbeafe; }
+
+    .btn-danger { background: #fef2f2; color: var(--danger); }
+    .btn-danger:hover { background: #fee2e2; }
+
+    .btn-success { background: #ecfdf5; color: var(--success); }
+    .btn-success:hover { background: #d1fae5; }
+
+    .toggle-btn {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      color: var(--primary);
+      border: 1px dashed #93c5fd;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+      padding: 14px;
+      border-radius: 16px;
+    }
+
+    .hidden { display: none; }
+
+    .status {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    .error { color: var(--danger); }
+    .saving { color: var(--warning); }
+
+    .section-title {
+      margin: 16px 0 10px;
+      font-size: 16px;
+      font-weight: bold;
+      color: #334155;
+    }
+
+    .customer {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 15px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+      border: 1px solid #eef2f7;
+    }
+
+    .customer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .customer-name {
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+
+    .customer-phone {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .tag {
+      background: #eff6ff;
+      color: #1d4ed8;
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .btn-group {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .milk-btn {
+      background: #f8fafc;
+      color: #111827;
+      border: 1px solid #e5e7eb;
+      min-height: 46px;
+    }
+
+    .milk-btn:hover {
+      background: #eef2ff;
+      border-color: #bfdbfe;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 25px 15px;
+      color: var(--muted);
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .search-box { margin-bottom: 14px; }
+
+    .edit-box {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    .edit-box.show {
+      display: block;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 700px) {
+      .grid-2, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+
+      .btn-group {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .customer-top {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .topbar h2 {
+        font-size: 21px;
+      }
+    }
+
+    @media (max-width: 420px) {
+      body { padding: 10px; }
+      .btn-group { grid-template-columns: repeat(2, 1fr); }
+      button, input, select { font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <h2>🥛 Milk Delivery</h2>
+      <p>Daily milk entry and customer management</p>
+    </div>
+
+    <div class="box">
+      <h3>Common Rate</h3>
+      <div class="grid-2">
+        <div class="field">
+          <label for="commonRate">Rate per litre</label>
+          <input id="commonRate" type="number" step="0.01" placeholder="Enter common rate" />
+        </div>
+        <div class="field">
+          <label>&nbsp;</label>
+          <button type="button" class="btn-primary" onclick="saveCommonRate()">Save Rate</button>
+        </div>
+      </div>
+      <div id="rateStatus" class="status"></div>
+    </div>
+
+    <div class="box">
+      <h3>Daily Entry</h3>
+      <div class="grid-2">
+        <div class="field">
+          <label for="date">Date</label>
+          <input type="date" id="date" />
+        </div>
+        <div class="field">
+          <label for="session">Session</label>
+          <select id="session">
+            <option value="Morning">Morning</option>
+            <option value="Evening">Evening</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="box">
+      <h3>Download Reports</h3>
+      <div class="grid-2">
+        <div class="field">
+          <label for="downloadType">Select Report</label>
+          <select id="downloadType">
+            <option value="daily">DailyEntries Sheet</option>
+            <option value="monthly">MonthlySummary Sheet</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>&nbsp;</label>
+          <button type="button" class="btn-success" onclick="downloadReport()">Download Sheet</button>
+        </div>
+      </div>
+      <div id="downloadStatus" class="status"></div>
+    </div>
+
+    <button type="button" class="toggle-btn" onclick="toggleCustomerForm()">
+      <span id="toggleIcon">➕</span>
+      <span id="toggleText">Add Customer</span>
+    </button>
+
+    <div class="box hidden" id="customerFormBox">
+      <h3>New Customer</h3>
+      <div class="grid-2">
+        <div class="field">
+          <label for="name">Customer Name</label>
+          <input id="name" placeholder="Enter customer name" />
+        </div>
+        <div class="field">
+          <label for="phone">Phone Number</label>
+          <input id="phone" placeholder="Enter phone number" />
+        </div>
+      </div>
+      <div style="margin-top:12px;">
+        <button type="button" class="btn-primary" onclick="addCustomer()">Save Customer</button>
+      </div>
+      <div id="addStatus" class="status"></div>
+    </div>
+
+    <div class="section-title">Customers</div>
+
+    <div class="box search-box">
+      <div class="field">
+        <label for="searchCustomer">Search Customer Name</label>
+        <input id="searchCustomer" type="text" placeholder="Type customer name..." oninput="filterCustomers()" />
+      </div>
+    </div>
+
+    <div id="customers"></div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxRcHP4-HqWSPcqP_ASWLqpOsjcQYLzHNnTBdlgX3srJcGdEtTZrzRytHq5SP1V81kIDw/exec";
+    const saveLocks = {};
+    let allCustomers = [];
+
+    function formatTodayLocal() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, "0");
+      const day = String(now.getDate()).padStart(2, "0");
+      return year + "-" + month + "-" + day;
+    }
+
+    document.getElementById("date").value = formatTodayLocal();
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function toggleCustomerForm() {
+      const formBox = document.getElementById("customerFormBox");
+      const toggleText = document.getElementById("toggleText");
+      const toggleIcon = document.getElementById("toggleIcon");
+
+      const isHidden = formBox.classList.contains("hidden");
+
+      if (isHidden) {
+        formBox.classList.remove("hidden");
+        toggleText.innerText = "Close Customer Form";
+        toggleIcon.innerText = "✖";
+      } else {
+        formBox.classList.add("hidden");
+        toggleText.innerText = "Add Customer";
+        toggleIcon.innerText = "➕";
+      }
+    }
+
+    async function loadSettings() {
+      try {
+        const res = await fetch(SCRIPT_URL + "?action=getSettings");
+        const data = await res.json();
+        if (data.ok) {
+          document.getElementById("commonRate").value = data.commonRate || 0;
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function saveCommonRate() {
+      const rate = document.getElementById("commonRate").value.trim();
+      const rateStatus = document.getElementById("rateStatus");
+
+      if (!rate) {
+        rateStatus.className = "status error";
+        rateStatus.innerText = "Please enter rate";
+        return;
+      }
+
+      rateStatus.className = "status saving";
+      rateStatus.innerText = "Saving rate...";
+
+      const body = new URLSearchParams();
+      body.append("rate", rate);
+
+      try {
+        const res = await fetch(SCRIPT_URL + "?action=setCommonRate", {
+          method: "POST",
+          body: body
+        });
+        const data = await res.json();
+        rateStatus.className = data.ok ? "status" : "status error";
+        rateStatus.innerText = data.message;
+      } catch (err) {
+        rateStatus.className = "status error";
+        rateStatus.innerText = "Error saving rate";
+        console.error(err);
+      }
+    }
+
+    async function loadCustomers() {
+      const container = document.getElementById("customers");
+      container.innerHTML = `<div class="empty-state">Loading customers...</div>`;
+
+      try {
+        const res = await fetch(SCRIPT_URL + "?action=getCustomers");
+        const data = await res.json();
+        allCustomers = data.customers || [];
+        renderCustomers(allCustomers);
+      } catch (err) {
+        container.innerHTML = `<div class="empty-state">Unable to load customers</div>`;
+        console.error(err);
+      }
+    }
+
+    function filterCustomers() {
+      const keyword = document.getElementById("searchCustomer").value.trim().toLowerCase();
+
+      if (!keyword) {
+        renderCustomers(allCustomers);
+        return;
+      }
+
+      const filtered = allCustomers.filter(c =>
+        String(c.name || "").toLowerCase().includes(keyword)
+      );
+
+      renderCustomers(filtered);
+    }
+
+    async function addCustomer() {
+      const name = document.getElementById("name").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      const addStatus = document.getElementById("addStatus");
+
+      if (!name) {
+        addStatus.className = "status error";
+        addStatus.innerText = "Customer name required";
+        return;
+      }
+
+      addStatus.className = "status saving";
+      addStatus.innerText = "Adding customer...";
+
+      const body = new URLSearchParams();
+      body.append("name", name);
+      body.append("phone", phone);
+
+      try {
+        const res = await fetch(SCRIPT_URL + "?action=addCustomer", {
+          method: "POST",
+          body: body
+        });
+        const data = await res.json();
+
+        addStatus.className = data.ok ? "status" : "status error";
+        addStatus.innerText = data.message;
+
+        if (data.ok) {
+          document.getElementById("name").value = "";
+          document.getElementById("phone").value = "";
+          await loadCustomers();
+
+          setTimeout(() => {
+            document.getElementById("customerFormBox").classList.add("hidden");
+            document.getElementById("toggleText").innerText = "Add Customer";
+            document.getElementById("toggleIcon").innerText = "➕";
+            addStatus.innerText = "";
+          }, 900);
+        }
+      } catch (err) {
+        addStatus.className = "status error";
+        addStatus.innerText = "Error adding customer";
+        console.error(err);
+      }
+    }
+
+    function toggleEditBox(index) {
+      const box = document.getElementById("editBox" + index);
+      box.classList.toggle("show");
+    }
+
+    async function saveCustomerEdit(customerId, index) {
+      const name = document.getElementById("editName" + index).value.trim();
+      const phone = document.getElementById("editPhone" + index).value.trim();
+      const status = document.getElementById("status" + index);
+
+      if (!name) {
+        status.className = "status error";
+        status.innerText = "Customer name required";
+        return;
+      }
+
+      status.className = "status saving";
+      status.innerText = "Updating customer...";
+
+      const body = new URLSearchParams();
+      body.append("customerId", customerId);
+      body.append("name", name);
+      body.append("phone", phone);
+
+      try {
+        const res = await fetch(SCRIPT_URL + "?action=updateCustomer", {
+          method: "POST",
+          body
+        });
+        const data = await res.json();
+
+        if (data.ok) {
+          status.className = "status";
+          status.innerText = "Customer updated";
+          await loadCustomers();
+        } else {
+          status.className = "status error";
+          status.innerText = data.message || "Error updating";
+        }
+      } catch (err) {
+        status.className = "status error";
+        status.innerText = "Error updating customer";
+        console.error(err);
+      }
+    }
+
+    function renderCustomers(list) {
+      const container = document.getElementById("customers");
+      container.innerHTML = "";
+
+      if (!list.length) {
+        container.innerHTML = `<div class="empty-state">No customers found</div>`;
+        return;
+      }
+
+      list.forEach((c, i) => {
+        const div = document.createElement("div");
+        div.className = "customer";
+
+        const safeName = escapeHtml(c.name);
+        const safePhone = escapeHtml(c.phone || "No phone number");
+
+        div.innerHTML = `
+          <div class="customer-top">
+            <div>
+              <div class="customer-name">${safeName}</div>
+              <div class="customer-phone">📞 ${safePhone}</div>
+            </div>
+            <div class="tag">Select litres</div>
+          </div>
+
+          <div class="action-row">
+            <button type="button" class="btn-light" onclick="toggleEditBox(${i})">Edit</button>
+          </div>
+
+          <div class="edit-box" id="editBox${i}">
+            <div class="grid-2">
+              <div class="field">
+                <label>Name</label>
+                <input id="editName${i}" value="${safeName}">
+              </div>
+              <div class="field">
+                <label>Phone</label>
+                <input id="editPhone${i}" value="${escapeHtml(c.phone || "")}">
+              </div>
+            </div>
+            <div class="action-row">
+              <button type="button" class="btn-primary" onclick="saveCustomerEdit('${c.id}', ${i})">Save Edit</button>
+            </div>
+          </div>
+
+          <div class="btn-group">
+            <button type="button" class="milk-btn" onclick='saveEntry(${JSON.stringify(c.id)}, ${JSON.stringify(c.name)}, 0.25, ${i}, this)'>¼ L</button>
+            <button type="button" class="milk-btn" onclick='saveEntry(${JSON.stringify(c.id)}, ${JSON.stringify(c.name)}, 0.5, ${i}, this)'>½ L</button>
+            <button type="button" class="milk-btn" onclick='saveEntry(${JSON.stringify(c.id)}, ${JSON.stringify(c.name)}, 1, ${i}, this)'>1 L</button>
+            <button type="button" class="milk-btn" onclick='saveEntry(${JSON.stringify(c.id)}, ${JSON.stringify(c.name)}, 2, ${i}, this)'>2 L</button>
+            <button type="button" class="btn-danger" onclick='saveEntry(${JSON.stringify(c.id)}, ${JSON.stringify(c.name)}, 0, ${i}, this)'>No Milk</button>
+          </div>
+
+          <div class="status" id="status${i}"></div>
+        `;
+
+        container.appendChild(div);
+      });
+    }
+
+    async function saveEntry(id, name, litres, i, btn) {
+      const session = document.getElementById("session").value;
+      const date = document.getElementById("date").value;
+      const status = document.getElementById("status" + i);
+
+      if (!date) {
+        status.className = "status error";
+        status.innerText = "Please select date";
+        return;
+      }
+
+      const uniqueKey = id + "_" + date + "_" + session;
+      if (saveLocks[uniqueKey]) return;
+
+      saveLocks[uniqueKey] = true;
+      btn.disabled = true;
+      status.className = "status saving";
+      status.innerText = "Saving entry...";
+
+      const body = new URLSearchParams();
+      body.append("customerId", id);
+      body.append("customerName", name);
+      body.append("litres", String(litres));
+      body.append("session", session);
+      body.append("date", date);
+
+      try {
+        const res = await fetch(SCRIPT_URL + "?action=saveEntry", {
+          method: "POST",
+          body
+        });
+        const data = await res.json();
+
+        if (data.ok) {
+          status.className = "status";
+          status.innerText = "Saved " + litres + " L for " + session;
+        } else {
+          status.className = "status error";
+          status.innerText = data.message || "Error";
+        }
+      } catch (err) {
+        status.className = "status error";
+        status.innerText = "Error saving entry";
+        console.error(err);
+      } finally {
+        setTimeout(() => {
+          btn.disabled = false;
+          saveLocks[uniqueKey] = false;
+        }, 400);
+      }
+    }
+
+    function downloadReport() {
+      const type = document.getElementById("downloadType").value;
+      const status = document.getElementById("downloadStatus");
+
+      let url = "";
+      if (type === "daily") {
+        url = SCRIPT_URL + "?action=downloadDailyCsv";
+      } else {
+        url = SCRIPT_URL + "?action=downloadMonthlyCsv";
+      }
+
+      status.className = "status saving";
+      status.innerText = "Preparing download...";
+
+      window.open(url, "_blank");
+
+      setTimeout(() => {
+        status.className = "status";
+        status.innerText = "Download started";
+      }, 700);
+    }
+
+    loadSettings();
+    loadCustomers();
+  </script>
+</body>
+</html>
